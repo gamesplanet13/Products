@@ -18,7 +18,7 @@ function stars(n){return `<span class="stars" aria-label="${n} out of 5 stars">$
 function mediaEmbed(url){const s=String(url||"");let m=s.match(/youtu\.be\/([^?&/]+)/)||s.match(/youtube\.com\/shorts\/([^?&/]+)/)||s.match(/[?&]v=([^?&/]+)/);if(m)return{src:`https://www.youtube-nocookie.com/embed/${m[1]}`,label:"YouTube"};m=s.match(/instagram\.com\/reel\/([^?&/]+)/);if(m)return{src:`https://www.instagram.com/reel/${m[1]}/embed`,label:"Instagram"};return null}
 function renderReviews(p){const reviews=approvedReviews(p.id),box=document.getElementById("reviewList");box.innerHTML=reviews.length?reviews.map(r=>`<article class="review"><div>${stars(Number(r.rating))} <b>${escapeHtml(r.name)}</b> <span class="verified">✓ Verified Purchase</span></div><p>${escapeHtml(r.text)}</p><small>Approved customer feedback</small></article>`).join(""):`<div class="review-empty"><h3>No verified reviews yet</h3><p>Only feedback from confirmed customers is published. Be the first to share your experience.</p></div>`;document.getElementById("reviewCount").textContent=`${reviews.length} approved review${reviews.length===1?"":"s"}`}
 function relatedCard(p){return `<article class="card compact-card"><a class="photo product-link" href="product.html?id=${encodeURIComponent(p.id)}"><img src="images/${p.image}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async"></a><div class="info"><span class="category">${escapeHtml(p.category)}</span><a class="title product-link" href="product.html?id=${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a><div class="price"><small>₹</small>${p.price.toLocaleString("en-IN")}</div></div></article>`}
-const id=new URLSearchParams(location.search).get("id"),p=GP_PRODUCTS.find(x=>x.id===id);
+function renderProduct(){document.getElementById('imageLightbox')?.remove();const id=new URLSearchParams(location.search).get("id"),p=GP_PRODUCTS.find(x=>x.id===id);
 if(!window.GP_PRODUCT_VISIBLE(p)){document.getElementById("productPage").innerHTML=`<div class="panel empty"><h1>Product not found</h1><p>The product link may be outdated.</p><a class="checkout-btn" href="index.html">Return to store</a></div>`}
 else{
   document.title=`${p.name} — Games Planet`;
@@ -51,7 +51,9 @@ else{
   renderReviews(p);
   document.getElementById("relatedGrid").innerHTML=GP_PRODUCTS.filter(x=>window.GP_PRODUCT_VISIBLE(x)&&x.id!==p.id&&x.category===p.category).slice(0,5).map(relatedCard).join("");
 }
+}
+renderProduct();
 document.getElementById("detailSearch").onsubmit=e=>{e.preventDefault();const q=document.getElementById("detailSearchInput").value.trim();location.href=`index.html?search=${encodeURIComponent(q)}`};
 updateCartCount();
 
-window.GP_APPLY_SHARED_INVENTORY=()=>{const id=new URLSearchParams(location.search).get('id');const p=GP_PRODUCTS.find(x=>x.id===id);if(p&&!window.GP_PRODUCT_VISIBLE(p))location.replace('index.html');};
+window.GP_APPLY_SHARED_INVENTORY=data=>{window.GP_SYNC_LEGACY_PRICES(data);renderProduct();};

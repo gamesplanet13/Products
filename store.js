@@ -23,4 +23,4 @@ document.getElementById("searchInput").addEventListener("input",render);
 const initialSearch=new URLSearchParams(location.search).get("search");if(initialSearch)document.getElementById("searchInput").value=initialSearch;
 updateCartCount();render();
 
-window.GP_APPLY_SHARED_INVENTORY=()=>render();
+window.GP_APPLY_SHARED_INVENTORY=data=>{window.GP_SYNC_LEGACY_PRICES(data);render();};

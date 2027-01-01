@@ -7,11 +7,12 @@ const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function saveOrderSummary(c){
   const items=Object.entries(c).map(([id,quantity])=>{
     const item=GP_PRODUCTS.find(x=>x.id===id);if(!window.GP_PRODUCT_VISIBLE(item))return null;
-    return{name:item.name,quantity,unitPrice:item.price,lineTotal:item.price*quantity,unitWeight:item.weight||100,lineWeight:(item.weight||100)*quantity};
+    return{name:item.name,product:item.name,quantity,unitPrice:item.price,lineTotal:item.price*quantity,unitWeight:item.weight||100,lineWeight:(item.weight||100)*quantity};
   }).filter(Boolean);
   localStorage.setItem("gp_order_summary",JSON.stringify({items}));
+  return items;
 }
-function addToCart(id,buy=false){if(!window.GP_PRODUCT_VISIBLE(GP_PRODUCTS.find(x=>x.id===id)))return;const c=readCart();c[id]=(c[id]||0)+1;writeCart(c);if(buy){saveOrderSummary(c);location.href="order-prefill.html?source=cart"}else toast("Added to cart")}
+function addToCart(id,buy=false){if(!window.GP_PRODUCT_VISIBLE(GP_PRODUCTS.find(x=>x.id===id)))return;const c=readCart();c[id]=(c[id]||0)+1;writeCart(c);if(buy){const items=saveOrderSummary(c);location.href="order-prefill.html?"+new URLSearchParams({source:"cart",cart:JSON.stringify(items),cartAt:String(Date.now())})}else toast("Added to cart")}
 function toast(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1700)}
 function approvedReviews(id){try{return JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]").filter(r=>r.productId===id&&r.status==="approved")}catch{return []}}
 function stars(n){return `<span class="stars" aria-label="${n} out of 5 stars">${"★".repeat(n)}${"☆".repeat(5-n)}</span>`}
